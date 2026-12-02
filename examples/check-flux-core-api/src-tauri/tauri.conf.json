@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "check-mihomo-api",
+  "productName": "check-flux_core-api",
   "version": "0.1.0",
-  "identifier": "com.oomeow.check-mihomo-api",
+  "identifier": "com.oomeow.check-flux_core-api",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "check-mihomo-api",
+        "title": "check-flux_core-api",
         "width": 800,
         "height": 600
       }

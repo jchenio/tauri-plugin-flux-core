@@ -1,5 +1,5 @@
 use tauri::Manager;
-use tauri_plugin_mihomo::models::Protocol;
+use tauri_plugin_flux_core::models::Protocol;
 
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 #[tauri::command]
@@ -24,9 +24,9 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(
-            tauri_plugin_mihomo::Builder::new()
+            tauri_plugin_flux_core::Builder::new()
                 .protocol(Protocol::LocalSocket)
-                .socket_path("/tmp/verge/verge-mihomo.sock")
+                .socket_path("/tmp/verge/verge-flux_core.sock")
                 .build(),
         )
         .invoke_handler(tauri::generate_handler![greet, cmd_format_json])

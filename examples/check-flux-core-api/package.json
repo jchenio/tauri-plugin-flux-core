@@ -1,5 +1,5 @@
 {
-  "name": "check-mihomo-api",
+  "name": "check-flux_core-api",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -15,7 +15,7 @@
     "@uiw/react-codemirror": "^4.25.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "tauri-plugin-mihomo-api": "file:../.."
+    "tauri-plugin-flux-core-api": "file:../.."
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",

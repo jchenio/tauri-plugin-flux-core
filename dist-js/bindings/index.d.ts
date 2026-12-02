@@ -15,7 +15,7 @@ export * from "./Groups";
 export * from "./Log";
 export * from "./LogLevel";
 export * from "./Memory";
-export * from "./MihomoVersion";
+export * from "./FluxCoreVersion";
 export * from "./MuxOption";
 export * from "./Network";
 export * from "./ProviderType";

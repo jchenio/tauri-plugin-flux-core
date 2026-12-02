@@ -1,12 +1,12 @@
 [package]
-name = "tauri-plugin-mihomo"
+name = "tauri-plugin-flux-core"
 version = "0.7.1"
 license = "GPL-3.0-only"
 authors = ["oomeow"]
-description = "Tauri plugin for invoke Mihomo API"
+description = "Tauri plugin for invoke FluxCore API"
 edition = "2024"
 exclude = ["/examples", "/dist-js", "/guest-js", "/node_modules"]
-links = "tauri-plugin-mihomo"
+links = "tauri-plugin-flux-core"
 
 [dependencies]
 tauri = { version = "2" }

@@ -1,9 +1,9 @@
 {
-  "name": "tauri-plugin-mihomo-api",
+  "name": "tauri-plugin-flux-core-api",
   "version": "0.7.1",
   "license": "GPL-3.0-only",
   "author": "oomeow",
-  "description": "Tauri plugin for invoke Mihomo API",
+  "description": "Tauri plugin for invoke FluxCore API",
   "type": "module",
   "types": "./dist-js/index.d.ts",
   "main": "./dist-js/index.cjs",

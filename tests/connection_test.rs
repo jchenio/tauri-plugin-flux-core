@@ -1,24 +1,24 @@
-use tauri_plugin_mihomo::{Result, ret_failed_resp};
+use tauri_plugin_flux_core::{Result, ret_failed_resp};
 
 mod common;
 
 #[tokio::test]
-async fn mihomo_connection_list() -> Result<()> {
-    let mihomo = common::mihomo();
-    let connections = mihomo.get_connections().await?;
+async fn flux_core_connection_list() -> Result<()> {
+    let flux_core = common::flux_core();
+    let connections = flux_core.get_connections().await?;
     println!("{connections:?}");
     Ok(())
 }
 
 #[tokio::test]
-async fn mihomo_connection_close() -> Result<()> {
-    let mihomo = common::mihomo();
+async fn flux_core_connection_close() -> Result<()> {
+    let flux_core = common::flux_core();
     let mut max_count = 20;
     let connections = loop {
         if max_count == 0 {
             ret_failed_resp!("no connections");
         }
-        let conns = mihomo.get_connections().await?;
+        let conns = flux_core.get_connections().await?;
         if conns.connections.is_some() {
             break conns;
         }
@@ -28,14 +28,14 @@ async fn mihomo_connection_close() -> Result<()> {
     if let Some(connections) = connections.connections
         && let Some(first) = connections.first()
     {
-        mihomo.close_connection(&first.id).await?;
+        flux_core.close_connection(&first.id).await?;
     }
     Ok(())
 }
 
 #[tokio::test]
-async fn mihomo_connection_close_all() -> Result<()> {
-    let mihomo = common::mihomo();
-    mihomo.close_all_connections().await?;
+async fn flux_core_connection_close_all() -> Result<()> {
+    let flux_core = common::flux_core();
+    flux_core.close_all_connections().await?;
     Ok(())
 }

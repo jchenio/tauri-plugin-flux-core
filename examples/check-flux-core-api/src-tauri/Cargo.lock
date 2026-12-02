@@ -444,7 +444,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "check-mihomo-api"
+name = "check-flux_core-api"
 version = "0.1.0"
 dependencies = [
  "env_logger",
@@ -452,7 +452,7 @@ dependencies = [
  "log",
  "tauri",
  "tauri-build",
- "tauri-plugin-mihomo",
+ "tauri-plugin-flux-core",
 ]
 
 [[package]]
@@ -4039,7 +4039,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tauri-plugin-mihomo"
+name = "tauri-plugin-flux-core"
 version = "0.7.0"
 dependencies = [
  "arc-swap",

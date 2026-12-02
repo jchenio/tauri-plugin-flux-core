@@ -1,4 +1,4 @@
-# Tauri Plugin Mihomo
+# Tauri Plugin FluxCore
 
 > [!IMPORTANT]
 >
@@ -6,25 +6,25 @@
 >
 > ```shell
 > # Cargo.toml
-> tauri-plugin-mihomo = { git = "https://github.com/clash-verge-rev/tauri-plugin-mihomo" }
+> tauri-plugin-flux-core = { git = "https://github.com/clash-verge-rev/tauri-plugin-flux-core" }
 >
 > # package.json
-> "tauri-plugin-mihomo-api": "git+https://github.com/clash-verge-rev/tauri-plugin-mihomo"
+> "tauri-plugin-flux-core-api": "git+https://github.com/clash-verge-rev/tauri-plugin-flux-core"
 > ```
 
-一个基于 Tauri 框架调用 Mihomo API 的插件，支持 Mihomo 的 HTTP 和 Socket 通信
+一个基于 Tauri 框架调用 FluxCore API 的插件，支持 FluxCore 的 HTTP 和 Socket 通信
 
 ### 测试 Mimoho 所有 API 的接口状态
 
 推荐使用 [nextest](https://github.com/nextest-rs/nextest) （一款更干净美观、速度更快的跨平台测试运行器）进行单元测试
 
-默认使用 socket 连接 Mihomo 测试，可通过设置 `MIHOMO_SOCKET` 环境变量来使用 http 连接 Mihomo 测试
+默认使用 socket 连接 FluxCore 测试，可通过设置 `MIHOMO_SOCKET` 环境变量来使用 http 连接 FluxCore 测试
 
 > 修改 `.env` 配置文件，将 `MIHOMO_SOCKET` 设置为 `0`, 再执行单元测试
 
 ```shell
 # 此命令会排除 restart/reload_config 方法, 因为这两个接口都会让内核重新加载配置文件，会导致其他测试用例错误
-cargo nextest run mihomo_
+cargo nextest run flux_core_
 
 # --------------------------
 # 测试 reload_config 方法

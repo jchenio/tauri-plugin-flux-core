@@ -1,6 +1,6 @@
 use std::{fmt::Debug, time::Duration};
 
-use tauri_plugin_mihomo::{
+use tauri_plugin_flux_core::{
     Result,
     models::{Connections, Log, LogLevel, Memory, Traffic},
 };
@@ -26,19 +26,19 @@ fn handle_message<T: Debug + serde::de::DeserializeOwned>(data: Vec<u8>) {
 }
 
 #[tokio::test]
-async fn mihomo_websocket_memory() -> Result<()> {
-    let mihomo = common::mihomo();
-    let websocket_id = mihomo
+async fn flux_core_websocket_memory() -> Result<()> {
+    let flux_core = common::flux_core();
+    let websocket_id = flux_core
         .ws_memory(move |data| {
             handle_message::<Memory>(data);
         })
         .await?;
     println!("WebSocket ID: {websocket_id}");
     tokio::time::sleep(Duration::from_millis(5000)).await;
-    mihomo.disconnect(websocket_id, Some(0)).await?;
+    flux_core.disconnect(websocket_id, Some(0)).await?;
     for i in 0..10 {
         println!("check connection exist {i}");
-        let manager = mihomo.connection_manager.clone();
+        let manager = flux_core.connection_manager.clone();
         if !manager.0.contains_key(&websocket_id) {
             println!("connection exist");
             break;
@@ -50,9 +50,9 @@ async fn mihomo_websocket_memory() -> Result<()> {
 }
 
 #[tokio::test]
-async fn mihomo_websocket_traffic() -> Result<()> {
-    let mihomo = common::mihomo();
-    let websocket_id = mihomo
+async fn flux_core_websocket_traffic() -> Result<()> {
+    let flux_core = common::flux_core();
+    let websocket_id = flux_core
         .ws_traffic(move |data| {
             if let Ok(traffic) = serde_json::from_str::<Traffic>(data) {
                 println!("{traffic:?}");
@@ -61,10 +61,10 @@ async fn mihomo_websocket_traffic() -> Result<()> {
         .await?;
     println!("WebSocket ID: {websocket_id}");
     tokio::time::sleep(Duration::from_millis(5000)).await;
-    mihomo.disconnect(websocket_id, Some(0)).await?;
+    flux_core.disconnect(websocket_id, Some(0)).await?;
     for i in 0..10 {
         println!("check connection exist {i}");
-        let manager = mihomo.connection_manager.clone();
+        let manager = flux_core.connection_manager.clone();
         if !manager.0.contains_key(&websocket_id) {
             println!("connection exist");
             break;
@@ -76,19 +76,19 @@ async fn mihomo_websocket_traffic() -> Result<()> {
 }
 
 #[tokio::test]
-async fn mihomo_websocket_log() -> Result<()> {
-    let mihomo = common::mihomo();
-    let websocket_id = mihomo
+async fn flux_core_websocket_log() -> Result<()> {
+    let flux_core = common::flux_core();
+    let websocket_id = flux_core
         .ws_logs(LogLevel::DEBUG, move |data| {
             handle_message::<Log>(data);
         })
         .await?;
     println!("WebSocket ID: {websocket_id}");
     tokio::time::sleep(Duration::from_millis(5000)).await;
-    mihomo.disconnect(websocket_id, Some(0)).await?;
+    flux_core.disconnect(websocket_id, Some(0)).await?;
     for i in 0..10 {
         println!("check connection exist {i}");
-        let manager = mihomo.connection_manager.clone();
+        let manager = flux_core.connection_manager.clone();
         if !manager.0.contains_key(&websocket_id) {
             println!("connection exist");
             break;
@@ -100,19 +100,19 @@ async fn mihomo_websocket_log() -> Result<()> {
 }
 
 #[tokio::test]
-async fn mihomo_websocket_connections() -> Result<()> {
-    let mihomo = common::mihomo();
-    let websocket_id = mihomo
+async fn flux_core_websocket_connections() -> Result<()> {
+    let flux_core = common::flux_core();
+    let websocket_id = flux_core
         .ws_connections(move |data| {
             handle_message::<Connections>(data);
         })
         .await?;
     println!("WebSocket ID: {websocket_id}");
     tokio::time::sleep(Duration::from_millis(5000)).await;
-    mihomo.disconnect(websocket_id, Some(0)).await?;
+    flux_core.disconnect(websocket_id, Some(0)).await?;
     for i in 0..10 {
         println!("check connection exist {i}");
-        let manager = mihomo.connection_manager.clone();
+        let manager = flux_core.connection_manager.clone();
         if !manager.0.contains_key(&websocket_id) {
             println!("connection exist");
             break;

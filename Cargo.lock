@@ -3679,7 +3679,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tauri-plugin-mihomo"
+name = "tauri-plugin-flux-core"
 version = "0.7.1"
 dependencies = [
  "arc-swap",

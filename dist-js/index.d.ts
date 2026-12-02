@@ -1,6 +1,6 @@
-import { BaseConfig, Connections, CoreUpdaterChannel, Groups, LogLevel, MihomoVersion, Proxies, Proxy, ProxyDelay, ProxyProvider, ProxyProviders, RuleProviders, Rules } from "./bindings";
+import { BaseConfig, Connections, CoreUpdaterChannel, Groups, LogLevel, FluxCoreVersion, Proxies, Proxy, ProxyDelay, ProxyProvider, ProxyProviders, RuleProviders, Rules } from "./bindings";
 export * from "./bindings";
-export type MihomoGroupDelay = Record<string, number>;
+export type FluxCoreGroupDelay = Record<string, number>;
 /**
  * 更新控制器地址
  * @param controller 控制器地址, 例如：127.0.0.1:9090
@@ -12,9 +12,9 @@ export declare function updateController(controller: string): Promise<void>;
  */
 export declare function updateSecret(secret: string): Promise<void>;
 /**
- * 获取 Mihomo 版本信息
+ * 获取 FluxCore 版本信息
  */
-export declare function getVersion(): Promise<MihomoVersion>;
+export declare function getVersion(): Promise<FluxCoreVersion>;
 /**
  * 清除 FakeIP 缓存
  */
@@ -58,7 +58,7 @@ export declare function getGroupByName(groupName: string): Promise<Proxy>;
  * @param keepFixed 是否保留已固定的节点, 默认 false
  * @returns 代理组中代理节点的延迟，返回数据中无超时节点的数据
  */
-export declare function delayGroup(groupName: string, testUrl: string, timeout: number, keepFixed?: boolean): Promise<MihomoGroupDelay>;
+export declare function delayGroup(groupName: string, testUrl: string, timeout: number, keepFixed?: boolean): Promise<FluxCoreGroupDelay>;
 /**
  * 获取所有代理提供者信息
  * @returns 所有代理提供者信息
@@ -192,38 +192,38 @@ export interface MessageKind<T, D> {
     data: D;
 }
 export type Message = MessageKind<"Text", string>;
-export declare class MihomoWebSocket {
+export declare class FluxCoreWebSocket {
     id: string;
     private closed;
     private readonly listeners;
     private static instances;
     constructor(id: string, listeners: Set<(arg: Message) => void>);
     /**
-     * 创建一个新的 WebSocket 连接，用于 Mihomo 的流量监控
+     * 创建一个新的 WebSocket 连接，用于 FluxCore 的流量监控
      * @returns WebSocket 实例
      */
-    static connect_traffic(): Promise<MihomoWebSocket>;
+    static connect_traffic(): Promise<FluxCoreWebSocket>;
     /**
-     * 创建一个新的 WebSocket 连接，用于 Mihomo 的内存监控
+     * 创建一个新的 WebSocket 连接，用于 FluxCore 的内存监控
      * @returns WebSocket 实例
      */
-    static connect_memory(): Promise<MihomoWebSocket>;
+    static connect_memory(): Promise<FluxCoreWebSocket>;
     /**
-     * 创建一个新的 WebSocket 连接，用于 Mihomo 的连接监控
+     * 创建一个新的 WebSocket 连接，用于 FluxCore 的连接监控
      * @returns WebSocket 实例
      */
-    static connect_connections(): Promise<MihomoWebSocket>;
+    static connect_connections(): Promise<FluxCoreWebSocket>;
     /**
      * 创建一个新的 WebSocket 连接，仅推送活跃连接数量（不含具体连接数据），
      * 消息 data 为 '{"count":N}' 形式的 JSON 文本
      * @returns WebSocket 实例
      */
-    static connect_connections_count(): Promise<MihomoWebSocket>;
+    static connect_connections_count(): Promise<FluxCoreWebSocket>;
     /**
-     * 创建一个新的 WebSocket 连接，用于 Mihomo 的日志监控
+     * 创建一个新的 WebSocket 连接，用于 FluxCore 的日志监控
      * @returns WebSocket 实例
      */
-    static connect_logs(level: LogLevel): Promise<MihomoWebSocket>;
+    static connect_logs(level: LogLevel): Promise<FluxCoreWebSocket>;
     /**
      * 添加处理 WebSocket 连接后接受的数据的回调函数
      * @param cb 回调函数
@@ -237,5 +237,5 @@ export declare class MihomoWebSocket {
      * 清理全部的 websocket 连接资源
      */
     static cleanupAll(): Promise<void>;
-    static get_all_instances(): Promise<MihomoWebSocket[]>;
+    static get_all_instances(): Promise<FluxCoreWebSocket[]>;
 }

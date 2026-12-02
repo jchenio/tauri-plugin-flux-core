@@ -1,8 +1,8 @@
 import type { JsonValue } from "./serde_json/JsonValue";
 /**
- * mihomo version
+ * flux_core version
  */
-export type MihomoVersion = {
+export type FluxCoreVersion = {
     meta: boolean;
     version: string;
 } & ({

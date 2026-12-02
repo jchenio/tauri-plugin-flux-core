@@ -25,7 +25,7 @@ use tokio_tungstenite::{
 use crate::{
     DEFAULT_REQUEST_TIMEOUT, DOWNLOAD_FILE_TIMEOUT, Error, PROVIDER_UPDATE_TIMEOUT, Result,
     models::{
-        BaseConfig, ConnectionManager, Connections, CoreUpdaterChannel, ErrorResponse, Groups, LogLevel, MihomoVersion,
+        BaseConfig, ConnectionManager, Connections, CoreUpdaterChannel, ErrorResponse, Groups, LogLevel, FluxCoreVersion,
         Protocol, Proxies, Proxy, ProxyDelay, ProxyProvider, ProxyProviders, RuleProviders, Rules, WsConnectionId,
     },
     ret_failed_resp,
@@ -183,7 +183,7 @@ fn spawn_ws_reader<R, F>(
 }
 
 #[derive(Clone, Debug)]
-pub struct MihomoContext {
+pub struct FluxCoreContext {
     protocol: Protocol,
     external_host: Option<String>,
     external_port: Option<u16>,
@@ -193,7 +193,7 @@ pub struct MihomoContext {
     client: reqwest::Client,
 }
 
-impl MihomoContext {
+impl FluxCoreContext {
     pub fn new(
         protocol: Protocol,
         external_host: Option<String>,
@@ -327,27 +327,27 @@ impl MihomoContext {
     }
 }
 
-pub struct Mihomo {
-    ctx: ArcSwap<MihomoContext>,
+pub struct FluxCore {
+    ctx: ArcSwap<FluxCoreContext>,
     pub connection_manager: ConnectionManager,
 }
 
-impl Mihomo {
-    pub fn new(ctx: MihomoContext) -> Self {
+impl FluxCore {
+    pub fn new(ctx: FluxCoreContext) -> Self {
         Self {
             ctx: ArcSwap::from_pointee(ctx),
             connection_manager: ConnectionManager::default(),
         }
     }
 
-    pub fn load_ctx(&self) -> Guard<Arc<MihomoContext>> {
+    pub fn load_ctx(&self) -> Guard<Arc<FluxCoreContext>> {
         self.ctx.load()
     }
 
     /// Atomically update the context snapshot via read-copy-update.
     ///
     /// Retries when a concurrent update lands in between, so no update is lost.
-    fn update_ctx(&self, mut f: impl FnMut(&mut MihomoContext)) {
+    fn update_ctx(&self, mut f: impl FnMut(&mut FluxCoreContext)) {
         self.ctx.rcu(|current| {
             let mut new_ctx = (**current).clone();
             f(&mut new_ctx);
@@ -358,7 +358,7 @@ impl Mihomo {
     /// Atomically update the context snapshot via read-copy-update (fallible variant).
     ///
     /// The callback error is propagated and only successful mutations are published.
-    fn try_update_ctx(&self, mut f: impl FnMut(&mut MihomoContext) -> Result<()>) -> Result<()> {
+    fn try_update_ctx(&self, mut f: impl FnMut(&mut FluxCoreContext) -> Result<()>) -> Result<()> {
         loop {
             let current = self.ctx.load_full();
             let mut new_ctx = (*current).clone();
@@ -371,11 +371,11 @@ impl Mihomo {
     }
 }
 
-impl Mihomo {
+impl FluxCore {
     pub fn update_protocol(&self, protocol: Protocol) -> Result<()> {
         self.try_update_ctx(|ctx| {
             ctx.protocol = protocol;
-            ctx.client = MihomoContext::build_client(&ctx.protocol, ctx.socket_path.as_deref())?;
+            ctx.client = FluxCoreContext::build_client(&ctx.protocol, ctx.socket_path.as_deref())?;
             Ok(())
         })
     }
@@ -396,7 +396,7 @@ impl Mihomo {
         let path = socket_path.into();
         self.try_update_ctx(|ctx| {
             ctx.socket_path = Some(path.clone());
-            ctx.client = MihomoContext::build_client(&ctx.protocol, ctx.socket_path.as_deref())?;
+            ctx.client = FluxCoreContext::build_client(&ctx.protocol, ctx.socket_path.as_deref())?;
             Ok(())
         })
     }
@@ -520,7 +520,7 @@ impl Mihomo {
             loop {
                 if log_enabled!(log::Level::Trace) {
                     let ids: Vec<WsConnectionId> = connection_manager.0.iter().map(|entry| *entry.key()).collect();
-                    log::trace!("mihomo ws ids: {:?}", ids);
+                    log::trace!("flux_core ws ids: {:?}", ids);
                 }
                 interval.tick().await;
             }
@@ -552,7 +552,7 @@ impl Mihomo {
     }
 
     // ------------------------------------------------------
-    // |                     Mihomo API                     |
+    // |                     FluxCore API                     |
     // ------------------------------------------------------
     /// WebSocket traffic text, borrowed for the duration of the callback.
     /// Parse or copy it before returning; the reader owns the frame buffer.
@@ -576,7 +576,7 @@ impl Mihomo {
         self.connect("/traffic", None, on_message).await
     }
 
-    /// WebSocket: Mihomo 内存使用数据
+    /// WebSocket: FluxCore 内存使用数据
     pub async fn ws_memory<F>(&self, on_message: F) -> Result<WsConnectionId>
     where
         F: Fn(Vec<u8>) + Send + 'static,
@@ -591,7 +591,7 @@ impl Mihomo {
         self.connect("/memory", None, on_message).await
     }
 
-    /// WebSocket: Mihomo 连接信息数据
+    /// WebSocket: FluxCore 连接信息数据
     pub async fn ws_connections<F>(&self, on_message: F) -> Result<WsConnectionId>
     where
         F: Fn(Vec<u8>) + Send + 'static,
@@ -606,7 +606,7 @@ impl Mihomo {
         self.connect("/connections", None, on_message).await
     }
 
-    /// WebSocket: Mihomo 活跃连接数量(不含具体连接数据)
+    /// WebSocket: FluxCore 活跃连接数量(不含具体连接数据)
     pub async fn ws_connections_count<F>(&self, on_message: F) -> Result<WsConnectionId>
     where
         F: Fn(usize) + Send + 'static,
@@ -628,7 +628,7 @@ impl Mihomo {
             .await
     }
 
-    /// WebSocket: Mihomo 日志数据
+    /// WebSocket: FluxCore 日志数据
     pub async fn ws_logs<F>(&self, level: LogLevel, on_message: F) -> Result<WsConnectionId>
     where
         F: Fn(Vec<u8>) + Send + 'static,
@@ -646,17 +646,17 @@ impl Mihomo {
     }
 
     // clash api
-    /// 获取 Mihomo 版本信息
-    pub async fn get_version(&self) -> Result<MihomoVersion> {
+    /// 获取 FluxCore 版本信息
+    pub async fn get_version(&self) -> Result<FluxCoreVersion> {
         let response = self.load_ctx().build_request(Method::GET, "/version")?.send().await?;
         if !response.status().is_success() {
             let err_msg = response.json::<ErrorResponse>().await.map_or_else(
-                |e| format!("get mihomo version failed, {}", e),
+                |e| format!("get flux_core version failed, {}", e),
                 |err_res| err_res.message,
             );
             ret_failed_resp!("{}", err_msg);
         }
-        Ok(response.json::<MihomoVersion>().await?)
+        Ok(response.json::<FluxCoreVersion>().await?)
     }
 
     /// 清理 FakeIP 缓存
@@ -1110,7 +1110,7 @@ impl Mihomo {
         Ok(())
     }
 
-    /// 更新 Geo, 同 [`upgrade_geo`](crate::mihomo::Mihomo::upgrade_geo)
+    /// 更新 Geo, 同 [`upgrade_geo`](crate::flux_core::FluxCore::upgrade_geo)
     pub async fn update_geo(&self) -> Result<()> {
         let response = self
             .load_ctx()

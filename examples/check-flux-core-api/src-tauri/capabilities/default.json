@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Capability for the main window",
   "windows": ["main"],
-  "permissions": ["core:default", "mihomo:default"]
+  "permissions": ["core:default", "flux_core:default"]
 }

@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    mihomo_api_lib::run()
+    flux_core_api_lib::run()
 }

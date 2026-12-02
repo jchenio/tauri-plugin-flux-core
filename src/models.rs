@@ -486,11 +486,11 @@ impl<'de> Deserialize<'de> for FindProcessMode {
     }
 }
 
-/// mihomo version
+/// flux_core version
 #[derive(Debug, Serialize, Deserialize, TS, PartialEq, Eq, Default)]
 #[serde(default)]
 #[ts(export)]
-pub struct MihomoVersion {
+pub struct FluxCoreVersion {
     pub meta: bool,
     pub version: String,
 

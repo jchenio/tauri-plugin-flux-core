@@ -2,13 +2,13 @@ import { json } from "@codemirror/lang-json";
 import { invoke } from "@tauri-apps/api/core";
 import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getGroups, MihomoWebSocket } from "tauri-plugin-mihomo-api";
+import { getGroups, FluxCoreWebSocket } from "tauri-plugin-flux-core-api";
 
 import "./App.css";
 
 function App() {
   const [response, setResponse] = useState("");
-  const wsRef = useRef<MihomoWebSocket[]>([]);
+  const wsRef = useRef<FluxCoreWebSocket[]>([]);
 
   const format_json = useCallback(async (text: string) => {
     return await invoke<string>("cmd_format_json", { text });
@@ -24,9 +24,9 @@ function App() {
     }
   }, [format_json]);
 
-  const connectMihomoConnsWs = useCallback(async () => {
+  const connectFluxCoreConnsWs = useCallback(async () => {
     try {
-      const ws = await MihomoWebSocket.connect_connections();
+      const ws = await FluxCoreWebSocket.connect_connections();
       console.log(ws.id, typeof ws.id);
       ws.addListener((msg) => {
         console.log(msg);
@@ -37,7 +37,7 @@ function App() {
     }
   }, []);
 
-  const closeMihomoConnsWs = useCallback(async () => {
+  const closeFluxCoreConnsWs = useCallback(async () => {
     try {
       const ws = wsRef.current?.pop();
       console.log(ws?.id);
@@ -49,7 +49,7 @@ function App() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      MihomoWebSocket.get_all_instances().then((instances) => {
+      FluxCoreWebSocket.get_all_instances().then((instances) => {
         instances.forEach((instance) => {
           console.log(instance);
         });
@@ -64,11 +64,11 @@ function App() {
         <button type="button" onClick={() => check()}>
           Check
         </button>
-        <button type="button" onClick={() => connectMihomoConnsWs()}>
-          Connect Mihomo Connections
+        <button type="button" onClick={() => connectFluxCoreConnsWs()}>
+          Connect FluxCore Connections
         </button>
-        <button type="button" onClick={() => closeMihomoConnsWs()}>
-          Disconnect Mihomo Connections
+        <button type="button" onClick={() => closeFluxCoreConnsWs()}>
+          Disconnect FluxCore Connections
         </button>
       </div>
       <CodeMirror

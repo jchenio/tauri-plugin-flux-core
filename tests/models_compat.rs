@@ -1,7 +1,7 @@
 use serde::de::DeserializeOwned;
 use serde_json::json;
-use tauri_plugin_mihomo::models::{
-    BaseConfig, Connection, Connections, DNSMode, ErrorResponse, FindProcessMode, LogLevel, Memory, MihomoVersion,
+use tauri_plugin_flux_core::models::{
+    BaseConfig, Connection, Connections, DNSMode, ErrorResponse, FindProcessMode, LogLevel, Memory, FluxCoreVersion,
     Network, Proxy, ProxyType, Rule, RuleType, Traffic, TuicServer, TunConfig, TunStack,
 };
 
@@ -74,9 +74,9 @@ fn deserialize_connection_supports_provider_chains() {
 }
 
 #[test]
-fn deserialize_mihomo_version_ignores_unknown_fields() {
+fn deserialize_flux_core_version_ignores_unknown_fields() {
     let raw = r#"{"meta":true,"version":"1.2.3","future_field":"x","legacy_field":123}"#;
-    let version: MihomoVersion = parse_json(raw);
+    let version: FluxCoreVersion = parse_json(raw);
     assert!(version.meta);
     assert_eq!(version.version, "1.2.3");
 }
@@ -101,9 +101,9 @@ fn deserialize_known_proxy_type_variants() {
 }
 
 #[test]
-fn deserialize_mihomo_version_captures_flatten_extra_fields() {
+fn deserialize_flux_core_version_captures_flatten_extra_fields() {
     let raw = r#"{"meta":true,"version":"1.2.3","future_field":"x","legacy_field":123}"#;
-    let version: MihomoVersion = parse_json(raw);
+    let version: FluxCoreVersion = parse_json(raw);
     assert!(version.meta);
     assert_eq!(version.version, "1.2.3");
     assert_eq!(version.extra.get("future_field"), Some(&json!("x")));
@@ -294,7 +294,7 @@ fn deserialize_base_config_tolerates_missing_fields() {
         "mode": "global",
         "tun": { "stack": "gVisor" },
     }));
-    assert!(matches!(cfg.mode, tauri_plugin_mihomo::models::ClashMode::Global));
+    assert!(matches!(cfg.mode, tauri_plugin_flux_core::models::ClashMode::Global));
     assert!(matches!(cfg.tun.stack, TunStack::Gvisor));
     // 缺失的标量字段回退默认值
     assert_eq!(cfg.port, 0);

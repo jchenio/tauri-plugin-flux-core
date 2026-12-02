@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-pub use mihomo::{Mihomo, MihomoContext};
+pub use flux_core::{FluxCore, FluxCoreContext};
 use tauri::{
     Manager, Runtime,
     plugin::{Builder as PluginBuilder, TauriPlugin},
@@ -8,7 +8,7 @@ use tauri::{
 
 mod commands;
 mod error;
-mod mihomo;
+mod flux_core;
 pub mod models;
 mod stream;
 
@@ -16,20 +16,20 @@ pub use error::{Error, Result};
 
 use crate::models::Protocol;
 
-/// Extensions to [`tauri::App`], [`tauri::AppHandle`] and [`tauri::Window`] to access the mihomo APIs.
-pub trait MihomoExt<R: Runtime> {
-    fn mihomo(&self) -> &Mihomo;
+/// Extensions to [`tauri::App`], [`tauri::AppHandle`] and [`tauri::Window`] to access the flux_core APIs.
+pub trait FluxCoreExt<R: Runtime> {
+    fn flux_core(&self) -> &FluxCore;
 }
 
-impl<R: Runtime, T: Manager<R>> crate::MihomoExt<R> for T {
-    fn mihomo(&self) -> &Mihomo {
-        self.state::<Mihomo>().inner()
+impl<R: Runtime, T: Manager<R>> crate::FluxCoreExt<R> for T {
+    fn flux_core(&self) -> &FluxCore {
+        self.state::<FluxCore>().inner()
     }
 }
 
 const DEFAULT_REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 const DOWNLOAD_FILE_TIMEOUT: Duration = Duration::from_secs(90);
-// Must outlast mihomo's 20s provider fetch, or its error response is lost to a client timeout.
+// Must outlast flux_core's 20s provider fetch, or its error response is lost to a client timeout.
 const PROVIDER_UPDATE_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Debug)]
@@ -101,7 +101,7 @@ impl Builder {
         let socket_path = self.socket_path;
         let request_timeout = self.request_timeout.unwrap_or(DEFAULT_REQUEST_TIMEOUT);
 
-        PluginBuilder::new("mihomo")
+        PluginBuilder::new("flux_core")
             .invoke_handler(tauri::generate_handler![
                 commands::update_controller,
                 commands::update_secret,
@@ -152,8 +152,8 @@ impl Builder {
                 commands::clear_all_ws_connections,
             ])
             .setup(move |app, _api| {
-                let client = MihomoContext::build_client(&protocol, socket_path.as_deref())?;
-                let ctx = MihomoContext::new(
+                let client = FluxCoreContext::build_client(&protocol, socket_path.as_deref())?;
+                let ctx = FluxCoreContext::new(
                     protocol,
                     external_host,
                     external_port,
@@ -162,10 +162,10 @@ impl Builder {
                     request_timeout,
                     client,
                 );
-                let mihomo = Mihomo::new(ctx);
-                mihomo.start_ws_connections_watcher();
+                let flux_core = FluxCore::new(ctx);
+                flux_core.start_ws_connections_watcher();
 
-                app.manage(mihomo);
+                app.manage(flux_core);
 
                 Ok(())
             })

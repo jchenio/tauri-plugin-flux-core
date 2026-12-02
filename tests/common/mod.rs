@@ -1,23 +1,23 @@
 use std::time::Duration;
 
-use tauri_plugin_mihomo::{Mihomo, MihomoContext, models::Protocol};
+use tauri_plugin_flux_core::{FluxCore, FluxCoreContext, models::Protocol};
 
 #[allow(dead_code)]
 pub const TEST_URL: &str = "http://www.gstatic.com/generate_204";
 #[allow(dead_code)]
 pub const TIMEOUT: u32 = 3000;
 
-pub fn mihomo() -> Mihomo {
+pub fn flux_core() -> FluxCore {
     #[allow(clippy::unwrap_used)]
     dotenvy::dotenv().unwrap();
     let use_local_socket = std::env::var("MIHOMO_SOCKET").unwrap_or(String::from("0")) == "1";
     let request_timeout = Duration::from_secs(5);
     let socket_path = if use_local_socket {
         if cfg!(unix) {
-            Some("/tmp/verge/verge-mihomo.sock".to_string())
+            Some("/tmp/verge/verge-flux_core.sock".to_string())
             // Some("/tmp/clash-rs.sock".to_string())
         } else {
-            Some(r"\\.\pipe\verge-mihomo".to_string())
+            Some(r"\\.\pipe\verge-flux_core".to_string())
             // Some(r"\\.\pipe\clash-rs".to_string())
         }
     } else {
@@ -29,10 +29,10 @@ pub fn mihomo() -> Mihomo {
         Protocol::Http
     };
     #[allow(clippy::unwrap_used)]
-    let client = MihomoContext::build_client(&protocol, socket_path.as_deref()).unwrap();
+    let client = FluxCoreContext::build_client(&protocol, socket_path.as_deref()).unwrap();
     if use_local_socket {
-        println!("connect to mihomo by local socket");
-        let ctx = MihomoContext::new(
+        println!("connect to flux_core by local socket");
+        let ctx = FluxCoreContext::new(
             Protocol::LocalSocket,
             None,
             None,
@@ -41,10 +41,10 @@ pub fn mihomo() -> Mihomo {
             request_timeout,
             client,
         );
-        Mihomo::new(ctx)
+        FluxCore::new(ctx)
     } else {
-        println!("connect to mihomo by http");
-        let ctx = MihomoContext::new(
+        println!("connect to flux_core by http");
+        let ctx = FluxCoreContext::new(
             Protocol::Http,
             Some("127.0.0.1".into()),
             Some(9090),
@@ -53,6 +53,6 @@ pub fn mihomo() -> Mihomo {
             request_timeout,
             client,
         );
-        Mihomo::new(ctx)
+        FluxCore::new(ctx)
     }
 }
