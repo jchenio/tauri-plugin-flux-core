@@ -101,7 +101,7 @@ impl Builder {
         let socket_path = self.socket_path;
         let request_timeout = self.request_timeout.unwrap_or(DEFAULT_REQUEST_TIMEOUT);
 
-        PluginBuilder::new("flux_core")
+        PluginBuilder::new("flux-core")
             .invoke_handler(tauri::generate_handler![
                 commands::update_controller,
                 commands::update_secret,
